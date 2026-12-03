@@ -1,6 +1,8 @@
 import express from "express";
 import cors from "cors";
 import { prisma } from "./config/prisma.ts";
+import complaintRoutes from "./modules/complaints/complaints.routes.js";
+import { uploadsRoot } from "./middlewares/upload.js";
 import { ApiError } from "./utils/ApiError.js";
 import authRoutes from "./modules/auth/auth.routes.js";
 import wardRoutes from "./modules/wards/wards.routes.js";
@@ -17,6 +19,9 @@ app.use(
 );
 
 app.use(express.json());
+
+// Serve uploaded photos. Filenames are random UUIDs, so they can't be guessed, but anyone with the URL can view one.
+app.use("/uploads", express.static(uploadsRoot));
 
 // Basic API health check
 app.get("/api/v1/health", (req, res) => {
@@ -52,6 +57,7 @@ app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/wards", wardRoutes);
 app.use("/api/v1/areas", areaRoutes);
 app.use("/api/v1/waste-types", wasteTypeRoutes);
+app.use("/api/v1/complaints", complaintRoutes);
 
 // Unknown route -> JSON 404 instead of Express's HTML page
 app.use((req, res, next) => {
