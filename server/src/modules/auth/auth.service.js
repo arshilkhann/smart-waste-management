@@ -7,7 +7,7 @@ const SALT_ROUNDS = 12;
 
 export const registerCitizen = async ({ fullName, email, password, phone }) => {
   const existing = await prisma.user.findUnique({ where: { email } });
-  if (existing) throw new ApiError(409, "Email is already registered");
+  if (err.code === "P2002") throw new ApiError(409, "Email or phone number is already registered");
 
   const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
 
