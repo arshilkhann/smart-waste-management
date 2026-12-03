@@ -1,12 +1,23 @@
+import fs from "node:fs";
 import { ApiError } from "../utils/ApiError.js";
 
 export const errorHandler = (err, req, res, next) => {
+  // A failed request must not leave its uploaded photo behind
+  if (req.file?.path) fs.unlink(req.file.path, () => {});
+
   if (err instanceof ApiError) {
     return res.status(err.statusCode).json({
       success: false,
       message: err.message,
       ...(err.details && { errors: err.details }),
     });
+  }
+
+  // Multer's own errors (file too large, wrong field name, ...)
+  if (err.name === "MulterError") {
+    const message =
+      err.code === "LIMIT_FILE_SIZE" ? "Image must be 5 MB or smaller" : `Upload error: ${err.message}`;
+    return res.status(400).json({ success: false, message });
   }
 
   // Malformed JSON body (thrown by express.json)
