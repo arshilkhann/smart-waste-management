@@ -1,7 +1,11 @@
 import express from "express";
 import cors from "cors";
 import { prisma } from "./config/prisma.ts";
+import { ApiError } from "./utils/ApiError.js";
 import authRoutes from "./modules/auth/auth.routes.js";
+import wardRoutes from "./modules/wards/wards.routes.js";
+import areaRoutes from "./modules/areas/areas.routes.js";
+import wasteTypeRoutes from "./modules/wasteTypes/wasteTypes.routes.js";
 import { errorHandler } from "./middlewares/errorHandler.js";
 
 const app = express();
@@ -13,10 +17,6 @@ app.use(
 );
 
 app.use(express.json());
-app.use("/api/v1/auth", authRoutes);
-
-// must be the LAST app.use, after all routes
-app.use(errorHandler);
 
 // Basic API health check
 app.get("/api/v1/health", (req, res) => {
@@ -44,5 +44,21 @@ app.get("/api/v1/health/db", async (req, res) => {
     });
   }
 });
+
+
+
+// Feature routes
+app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/wards", wardRoutes);
+app.use("/api/v1/areas", areaRoutes);
+app.use("/api/v1/waste-types", wasteTypeRoutes);
+
+// Unknown route -> JSON 404 instead of Express's HTML page
+app.use((req, res, next) => {
+  next(new ApiError(404, `Route not found: ${req.method} ${req.originalUrl}`));
+});
+
+// must be the LAST app.use
+app.use(errorHandler);
 
 export default app;
